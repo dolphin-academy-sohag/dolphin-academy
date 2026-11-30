@@ -354,7 +354,7 @@ document.addEventListener('submit',async e=>{
       const r=await fetch(SB+'/auth/v1/signup',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:emailOf(ph),password:pw,data:Object.assign({phone:ph,full_name:nm,want_captain:cap},em?{recovery_email:em}:{})})});
       const j=await r.json();if(!r.ok)throw new Error(j.msg||j.error_description||j.message||T('خطأ'));
       if(!j.access_token)throw new Error(T('تعذر إنشاء الحساب، حاول مرة أخرى'));
-      setSess(j);await loadMe();
+      setSess(j);await api('/rest/v1/profiles?id=eq.'+j.user.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{lang:LANG}}).catch(()=>{});await loadMe();
       if(photo)await api('/rest/v1/profiles?id=eq.'+me.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{photo}}).catch(()=>{});
       stack=[{view:'children',p:{}}];history.replaceState({n:1},'');render();
     }else if(n==='ownerSetup'){
@@ -366,6 +366,7 @@ document.addEventListener('submit',async e=>{
       const j=await r.json();if(!r.ok)throw new Error(j.msg||j.error_description||j.message||T('خطأ'));
       if(!j.access_token)throw new Error(T('تعذر إنشاء الحساب'));
       setSess(j);
+      await api('/rest/v1/profiles?id=eq.'+j.user.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{lang:LANG}}).catch(()=>{});
       const ok=await api('/rest/v1/rpc/claim_owner2',{method:'POST',body:{code:pw}});
       await loadMe();stack=[{view:'children',p:{}}];history.replaceState({n:1},'');render();
       toast(ok===true?T('أهلاً كابتن محمود، تم فتح نسخة المالك'):T('تعذر فتح نسخة المالك'));
