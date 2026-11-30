@@ -115,13 +115,13 @@ async function loadMe(){
 }
 async function parentsList(){return api('/rest/v1/profiles?role=eq.parent&select=id,full_name,phone&order=full_name')}
 
-const bodyFields=(c)=>'<label>السن</label><input name="age" type="number" inputmode="numeric" min="2" max="60" value="'+esc(c.age??'')+'">'+
- '<label>السنة الدراسية</label><input name="school_year" placeholder="مثال: الصف الأول الابتدائي" value="'+esc(c.school_year||'')+'">'+
- '<label>الطول (سم)</label><input name="height" type="number" inputmode="decimal" step="0.1" value="'+esc(c.height??'')+'">'+
- '<label>الوزن (كجم)</label><input name="weight" type="number" inputmode="decimal" step="0.1" value="'+esc(c.weight??'')+'">'+
- '<label>محيط الصدر (سم)</label><input name="chest" type="number" inputmode="decimal" step="0.1" value="'+esc(c.chest??'')+'">'+
- '<label>رقم التليفون</label><input name="child_phone" type="tel" inputmode="numeric" value="'+esc(c.child_phone||'')+'">'+
- '<label>الجانب الصحي (أمراض، حساسية، علاج، أي ملاحظة صحية)</label><textarea name="health_notes">'+esc(c.health_notes||'')+'</textarea>';
+const bodyFields=(c)=>'<label>السن (اختياري)</label><input name="age" type="number" inputmode="numeric" min="2" max="60" value="'+esc(c.age??'')+'">'+
+ '<label>السنة الدراسية (اختياري)</label><input name="school_year" placeholder="مثال: الصف الأول الابتدائي" value="'+esc(c.school_year||'')+'">'+
+ '<label>الطول (سم، اختياري)</label><input name="height" type="number" inputmode="decimal" step="0.1" value="'+esc(c.height??'')+'">'+
+ '<label>الوزن (كجم، اختياري)</label><input name="weight" type="number" inputmode="decimal" step="0.1" value="'+esc(c.weight??'')+'">'+
+ '<label>محيط الصدر (سم، اختياري)</label><input name="chest" type="number" inputmode="decimal" step="0.1" value="'+esc(c.chest??'')+'">'+
+ '<label>رقم التليفون (اختياري)</label><input name="child_phone" type="tel" inputmode="numeric" value="'+esc(c.child_phone||'')+'">'+
+ '<label>الجانب الصحي (اختياري: أمراض، حساسية، علاج، أي ملاحظة صحية)</label><textarea name="health_notes">'+esc(c.health_notes||'')+'</textarea>';
 const bodyVals=fd=>({age:nz(fd.get('age')),school_year:fd.get('school_year')||'',height:nz(fd.get('height')),weight:nz(fd.get('weight')),chest:nz(fd.get('chest')),child_phone:fd.get('child_phone')||'',health_notes:fd.get('health_notes')||''});
 const VIEWS={
   async login(){return '<img class="logo" src="'+LOGO+'" alt=""><h2 class="center">Dolphin Academy</h2><p class="center mut">اختر نوع حسابك للتسجيل</p>'+
