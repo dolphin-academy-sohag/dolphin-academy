@@ -11,6 +11,8 @@ const DICT_EN={" · الجزء التعليمي: ": " · Learning part: ", " · 
 function T(s){return LANG==='ar'?s:(DICT_EN[s]!==undefined?DICT_EN[s]:s)}
 const LOCALE=()=>LANG==='ar'?'ar-EG':'en-GB';
 function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr'}
+function setLang(v){if(v!=='ar'&&v!=='en')return;LANG=v;try{localStorage.setItem('lang',LANG)}catch(_){ }applyLang();if(me)api('/rest/v1/profiles?id=eq.'+me.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{lang:LANG}}).catch(()=>{});render()}
+const langBar=()=>'<div class="langbar"><select class="langsel" aria-label="Language / اللغة"><option value="ar"'+(LANG==='ar'?' selected':'')+'>🌐 العربية</option><option value="en"'+(LANG==='en'?' selected':'')+'>English</option></select></div>';
 
 async function refresh(){
   const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.refresh_token})});
@@ -70,7 +72,9 @@ const av=(p,c)=>p&&p.photo?'<img class="av '+(c||'')+'" src="'+esc(p.photo)+'" a
 function resizeBlob(file,max){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas');const z=Math.min(1,max/Math.max(im.width,im.height));c.width=Math.round(im.width*z);c.height=Math.round(im.height*z);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error(T('الصورة غير صالحة'))),'image/jpeg',0.82)};im.onerror=()=>no(new Error(T('الصورة غير صالحة')));im.src=u})}
 function resizePhoto(file){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const c=document.createElement('canvas');const z=Math.min(1,220/Math.max(im.width,im.height));c.width=Math.round(im.width*z);c.height=Math.round(im.height*z);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.75))};im.onerror=()=>no(new Error(T('الصورة غير صالحة')));im.src=u})}
 let deferredInstall=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
-const installBox=()=>T('<button class="btn alt" data-act="install">📲 تثبيت التطبيق على الموبايل</button>');
+const isStandalone=()=>{try{return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}catch(e){return false}};
+window.addEventListener('appinstalled',()=>{deferredInstall=null;try{render()}catch(e){}});
+const installBox=()=>isStandalone()?'':T('<button class="btn alt" data-act="install">📲 تثبيت التطبيق على الموبايل</button>');
 const cleanUrl=u=>{try{u=String(u||'').trim();if(u.length>500)return null;const x=new URL(u);if(x.protocol!=='https:'||x.username||x.password||!x.hostname.includes('.'))return null;return x.href}catch(e){return null}};
 const ytId=u=>{try{const x=new URL(u);const h=x.hostname.replace(/^(www|m)\./,'');let id='';if(h==='youtu.be')id=x.pathname.slice(1);else if(h==='youtube.com'){if(x.pathname==='/watch')id=x.searchParams.get('v')||'';else{const m=x.pathname.match(/^\/(embed|shorts|live)\/([^\/]+)/);if(m)id=m[2]}}return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null}catch(e){return null}};
 const isStaff=()=>me&&(me.role==='owner'||me.role==='captain');
@@ -98,7 +102,7 @@ async function render(){
   let html='<div class="card center">...</div>';
   $('#app').innerHTML=header(v)+'<main id="main">'+html+'</main>';
   try{html=await VIEWS[v.view](v.p||{})}catch(e){html='<div class="err">'+esc(arErr(e.message))+T('</div><button class="btn" data-act="reload">إعادة المحاولة</button>')}
-  $('#app').innerHTML=header(v)+'<main id="main">'+html+'</main>'+(authed&&v.view!=='reset'?tabbar(v):'');
+  $('#app').innerHTML=header(v)+'<main id="main">'+html+'</main>'+(authed&&v.view!=='reset'?tabbar(v):'')+langBar();
   document.querySelectorAll('#app input:not([type=file]):not([type=hidden]):not([type=date]):not([maxlength]),#app textarea:not([maxlength])').forEach(x=>x.maxLength=x.tagName==='TEXTAREA'?2000:200);
   window.scrollTo(0,0);
 }
@@ -283,7 +287,7 @@ const VIEWS={
   },
   async account(){
     let h='<div class="card"><h3>'+esc(me.full_name)+'</h3><div class="mut">'+esc(me.phone)+' · '+esc(T(ROLE[me.role]))+'</div></div>'+
-     '<div class="card"><h3>🌐 اللغة / Language</h3><div class="row"><button class="btn sm'+(LANG==='ar'?'':' alt')+'" data-act="lang" data-v="ar">\u0627\u0644\u0639\u0631\u0628\u064a\u0629</button><button class="btn sm'+(LANG==='en'?'':' alt')+'" data-act="lang" data-v="en">English</button></div></div>'+
+     '<div class="card"><h3>🌐 اللغة / Language</h3><select class="langsel" aria-label="Language / اللغة"><option value="ar"'+(LANG==='ar'?' selected':'')+'>\u0627\u0644\u0639\u0631\u0628\u064a\u0629</option><option value="en"'+(LANG==='en'?' selected':'')+'>English</option></select></div>'+
      T('<form data-form="profile" class="card"><label>الاسم</label><input name="name" value="')+esc(me.full_name)+'" required>'+(isStaff()?T('<label>نبذة عنك (تظهر للأهل)</label><textarea name="bio">')+esc(me.bio)+'</textarea>':'')+T('<div id="fe"></div><button class="btn" type="submit">حفظ</button></form>');
     if(isStaff()||me.want_captain)h+='<div class="card">'+av(me)+T('<h3>صورتي (اختياري)</h3><form data-form="photo"><input name="photo" type="file" accept="image/*"><div id="fe"></div><button class="btn" type="submit">حفظ الصورة</button></form>')+(me.photo?T('<button class="btn alt" data-act="rmPhoto">حذف الصورة</button>'):'')+'</div>';
     let rem='';try{const rr=await api('/rest/v1/recovery_emails?select=email');rem=rr&&rr[0]?rr[0].email:''}catch(_){}
@@ -295,6 +299,7 @@ const VIEWS={
 };
 
 /* events */
+document.addEventListener('change',e=>{const s=e.target.closest('.langsel');if(s)setLang(s.value)});
 document.addEventListener('click',async e=>{
   const t=e.target.closest('[data-go],[data-act],[data-tab]');if(!t)return;
   if(t.dataset.tab){tab(t.dataset.tab);return}
@@ -302,7 +307,7 @@ document.addEventListener('click',async e=>{
   const a=t.dataset.act,d=t.dataset;
   try{
     if(a==='back')back();
-    else if(a==='lang'){LANG=d.v;try{localStorage.setItem('lang',LANG)}catch(_){}applyLang();if(me)api('/rest/v1/profiles?id=eq.'+me.id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:{lang:LANG}}).catch(()=>{});render()}
+    else if(a==='lang'){setLang(d.v)}
     else if(a==='reload')render();
     else if(a==='logout'){try{if(S)await fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.access_token}})}catch(_){}saveS(null);me=null;stack=[{view:'login',p:{}}];render()}
     else if(a==='month'){stack[stack.length-1].p={m:d.m};render()}
